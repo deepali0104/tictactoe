@@ -1,0 +1,88 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+# Two services from one repo:
+#   tic-tac-toe-api  Node web service (Express + SQLite on a persistent disk)
+#   tic-tac-toe-web  Static site (the game's frontend, built with compiled Tailwind)
+#
+# You'll be asked for the two `sync: false` values when you create the Blueprint.
+# Use the services' onrender.com URLs (see DEPLOY.md).
+
+services:
+  - type: web
+    name: tic-tac-toe-api
+    runtime: node
+    rootDir: backend
+    region: singapore            # pick the region closest to your players
+    plan: 0.5c-512mb             # smallest paid plan (legacy name: Starter). Disks need a paid plan;
+                                 # on Free the SQLite file is wiped on every restart/spin-down.
+    buildCommand: npm ci --omit=dev
+    startCommand: node src/server.js
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    buildFilter:
+      paths:
+        - backend/**
+    disk:
+      name: sqlite-data
+      mountPath: /var/data       # only data under this path survives deploys/restarts
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_PATH
+        value: /var/data/tictactoe.db
+      - key: CORS_ORIGINS        # the static site's URL, e.g. https://tic-tac-toe-web.onrender.com
+        sync: false
+      - key: RATE_LIMIT_PER_MINUTE
+        value: "300"
+      - key: STALE_GAME_DAYS
+        value: "7"
+
+  - type: web
+    name: tic-tac-toe-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    autoDeployTrigger: commit
+    buildFilter:
+      paths:
+        - frontend/**
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: API_BASE_URL        # the API's URL + /api, e.g. https://tic-tac-toe-api.onrender.com/api
+        sync: false
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /*
+        name: Permissions-Policy
+        value: camera=(), microphone=(), geolocation=(), payment=()
+      - path: /*
+        name: Strict-Transport-Security
+        value: max-age=31536000; includeSubDomains
+      # HTML always revalidates; CSS/JS/assets are referenced with ?v=<hash>, so browsers can keep them.
+      - path: /
+        name: Cache-Control
+        value: no-cache
+      - path: /*.html
+        name: Cache-Control
+        value: no-cache
+      - path: /css/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /js/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable

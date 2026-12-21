@@ -1,0 +1,14 @@
+{
+  "name": "monochrome-tic-tac-toe",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tic Tac Toe game logic, Minimax AI and persistence wired into the Stitch monochrome frontend.",
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "test": "node --test \"tests/*.test.js\"",
+    "test:browser": "node scripts/browser-check.js"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -1,0 +1,323 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TIC TAC TOE — Game Results</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#111111',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#292929',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#292929',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#F3F3F3',
+        'on-secondary-container': '#111111',
+        'background': '#FFFFFF',
+        'on-background': '#111111',
+        'surface': '#FFFFFF',
+        'on-surface': '#111111',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#FAFAFA',
+        'surface-container': '#F3F3F3',
+        'surface-container-high': '#E5E5E5',
+        'surface-container-highest': '#D4D4D4',
+        'on-surface-variant': '#525252',
+        'outline': '#737373',
+        'outline-variant': '#E5E5E5',
+        'charcoal': '#292929',
+        'on-charcoal': '#FFFFFF',
+        'light-grey': '#F3F3F3',
+        'on-light-grey': '#111111',
+        'inverse-surface': '#111111',
+        'inverse-on-surface': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-1.2px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '600' }],
+        'mono-lg': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'win-line': '350ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'win-line': '60ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'win-line': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap;
+      direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    @keyframes drawWinLine {
+      from { stroke-dashoffset: 340; }
+      to { stroke-dashoffset: 0; }
+    }
+    .animate-win-line {
+      stroke-dasharray: 340;
+      stroke-dashoffset: 0;
+      animation: drawWinLine 450ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    /* Same stroke-draw transition as the game screen (driven by ../js/ui-common.js) */
+    .win-line-path {
+      transition: stroke-dashoffset 450ms cubic-bezier(0.22, 1, 0.36, 1) 60ms;
+    }
+    [data-index] svg { transition: opacity 120ms cubic-bezier(0.2, 0, 0, 1); }
+    button:disabled[data-component-type="button"] { opacity: 0.5; cursor: not-allowed; }
+    @media (prefers-reduced-motion: reduce) {
+      .win-line-path, .animate-win-line { transition: none; animation: none; }
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col justify-between bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Shared App Header -->
+    <header class="border-b border-outline-variant bg-surface sticky top-0 z-20">
+      <div class="max-w-5xl mx-auto px-gutter-md sm:px-gutter-lg h-16 flex items-center justify-between gap-gutter-md">
+        <a href="../main_dashboard/code.html" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
+          <div class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <line x1="8" y1="3" x2="8" y2="21"></line>
+              <line x1="16" y1="3" x2="16" y2="21"></line>
+              <line x1="3" y1="8" x2="21" y2="8"></line>
+              <line x1="3" y1="16" x2="21" y2="16"></line>
+            </svg>
+          </div>
+          <span class="font-headline text-title-md tracking-tight text-on-surface" data-design-text-token="title-md">TIC TAC TOE</span>
+        </a>
+
+        <div class="flex items-center gap-gutter-sm">
+          <a href="../main_dashboard/code.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-2 rounded bg-surface text-on-surface border border-outline-variant hover:bg-surface-container hover:border-outline transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">New Game</span>
+          </a>
+
+          <!-- COMPONENT: button-icon -->
+          <button id="soundToggleBtn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle sound effects" aria-pressed="true" class="inline-flex items-center justify-center w-10 h-10 rounded bg-surface text-on-surface border border-outline-variant hover:bg-surface-container hover:border-outline active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change cursor-pointer">
+            <span id="soundIcon" class="material-symbols-outlined text-title-lg" aria-hidden="true">volume_up</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Game Results Arena -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-gutter-md sm:px-gutter-lg py-gutter-xl">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+        <!-- Left / Center Column: Result Status, Scoreboard, Winning 3x3 Board -->
+        <section class="lg:col-span-7 flex flex-col gap-gutter-lg">
+
+          <!-- Status Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <!-- COMPONENT: badge-status -->
+              <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-full bg-surface-container text-on-surface border border-primary">
+                <span id="resultBadgeIcon" class="material-symbols-outlined text-label-lg" aria-hidden="true">emoji_events</span>
+                <span id="resultBadgeText" class="font-label text-label-md" data-design-text-token="label-md">Player X Wins!</span>
+              </span>
+
+              <span data-component-id="badge-status-neutral" data-component-type="badge" data-component-variant="status" class="inline-flex items-center px-3 py-1.5 rounded-full bg-surface-container text-on-surface border border-outline-variant">
+                <span id="resultModeText" class="font-label text-label-md" data-design-text-token="label-md">2 Players</span>
+              </span>
+            </div>
+
+            <span id="roundText" class="font-mono text-mono-md text-on-surface-variant" data-design-text-token="mono-md">Round 1 Complete</span>
+          </div>
+
+          <!-- Scoreboard: Player X Highlighted as Winner -->
+          <div class="grid grid-cols-3 gap-gutter-sm sm:gap-gutter-md items-stretch" aria-label="Scoreboard">
+            <article id="resCardX" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full p-gutter-md rounded-lg bg-surface border-2 border-primary flex flex-col justify-between gap-gutter-sm">
+              <header class="flex items-center justify-between gap-gutter-xs">
+                <span class="font-headline text-label-lg text-on-surface whitespace-nowrap" data-design-text-token="label-lg">Player X</span>
+                <span id="resDotX" class="w-2 h-2 rounded-full bg-primary shrink-0" aria-label="Winner"></span>
+              </header>
+              <div class="flex items-baseline justify-between gap-gutter-xs">
+                <span id="resScoreX" class="font-mono text-mono-lg text-on-surface tabular-nums" data-design-text-token="mono-lg">00</span>
+                <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Wins</span>
+              </div>
+            </article>
+
+            <article id="resCardDraws" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full p-gutter-md rounded-lg bg-surface border border-outline-variant flex flex-col justify-between gap-gutter-sm">
+              <header class="flex items-center justify-between gap-gutter-xs">
+                <span class="font-headline text-label-lg text-on-surface whitespace-nowrap" data-design-text-token="label-lg">Draws</span>
+                <span id="resDotDraws" class="w-2 h-2 rounded-full bg-primary shrink-0 opacity-0" aria-label="Result" aria-hidden="true"></span>
+              </header>
+              <div class="flex items-baseline justify-between gap-gutter-xs">
+                <span id="resScoreDraws" class="font-mono text-mono-lg text-on-surface tabular-nums" data-design-text-token="mono-lg">00</span>
+                <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Ties</span>
+              </div>
+            </article>
+
+            <article id="resCardO" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full p-gutter-md rounded-lg bg-surface border border-outline-variant flex flex-col justify-between gap-gutter-sm">
+              <header class="flex items-center justify-between gap-gutter-xs">
+                <span id="resLabelO" class="font-headline text-label-lg text-on-surface whitespace-nowrap" data-design-text-token="label-lg">Player O</span>
+                <span id="resDotO" class="w-2 h-2 rounded-full bg-primary shrink-0 opacity-0" aria-label="Winner" aria-hidden="true"></span>
+              </header>
+              <div class="flex items-baseline justify-between gap-gutter-xs">
+                <span id="resScoreO" class="font-mono text-mono-lg text-on-surface tabular-nums" data-design-text-token="mono-lg">00</span>
+                <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Wins</span>
+              </div>
+            </article>
+          </div>
+
+          <!-- 3x3 Alternating Board with Diagonal Winning Line -->
+          <div class="w-full max-w-[420px] mx-auto aspect-square p-gutter-md rounded-xl bg-surface-container border border-outline-variant relative">
+            <div id="resultBoardGrid" class="grid grid-cols-3 grid-rows-3 gap-gutter-sm w-full h-full relative" role="grid" aria-label="Completed Tic Tac Toe Board">
+              <!-- Final board rendered from the last finished game by ../js/results-page.js -->
+              <div data-index="0" role="gridcell" aria-label="Cell 1" class="rounded-md bg-primary text-on-primary flex items-center justify-center"></div>
+              <div data-index="1" role="gridcell" aria-label="Cell 2" class="rounded-md bg-surface text-on-surface border border-outline-variant flex items-center justify-center"></div>
+              <div data-index="2" role="gridcell" aria-label="Cell 3" class="rounded-md bg-primary text-on-primary flex items-center justify-center"></div>
+              <div data-index="3" role="gridcell" aria-label="Cell 4" class="rounded-md bg-surface text-on-surface border border-outline-variant flex items-center justify-center"></div>
+              <div data-index="4" role="gridcell" aria-label="Cell 5" class="rounded-md bg-primary text-on-primary flex items-center justify-center"></div>
+              <div data-index="5" role="gridcell" aria-label="Cell 6" class="rounded-md bg-surface text-on-surface border border-outline-variant flex items-center justify-center"></div>
+              <div data-index="6" role="gridcell" aria-label="Cell 7" class="rounded-md bg-primary text-on-primary flex items-center justify-center"></div>
+              <div data-index="7" role="gridcell" aria-label="Cell 8" class="rounded-md bg-surface text-on-surface border border-outline-variant flex items-center justify-center"></div>
+              <div data-index="8" role="gridcell" aria-label="Cell 9" class="rounded-md bg-primary text-on-primary flex items-center justify-center"></div>
+
+              <!-- Animated Winning Line -->
+              <svg id="resWinLineSvg" viewBox="0 0 300 300" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true" hidden>
+                <line id="resWinLineBg" x1="0" y1="0" x2="0" y2="0" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" opacity="0.9"></line>
+                <line id="resWinLineFg" x1="0" y1="0" x2="0" y2="0" stroke="#111111" stroke-width="5.5" stroke-linecap="round" class="win-line-path"></line>
+              </svg>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- Right Column: Prominent Winner Announcement & Game History -->
+        <aside class="lg:col-span-5 flex flex-col gap-gutter-lg">
+
+          <!-- Winner Announcement Card -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="p-gutter-xl rounded-lg bg-surface border-2 border-primary flex flex-col gap-gutter-lg">
+            <header class="flex items-start justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-on-surface-variant uppercase" data-design-text-token="label-md">Match Result</span>
+                <h1 id="resultHeadline" class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Player X Wins!</h1>
+                <p id="resultSubtext" class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+                  Ready for the next round?
+                </p>
+              </div>
+              <div class="w-12 h-12 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0">
+                <span id="resultIconLarge" class="material-symbols-outlined text-headline-md" aria-hidden="true">emoji_events</span>
+              </div>
+            </header>
+
+            <footer class="flex flex-wrap items-center gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+              <!-- COMPONENT: button-primary -->
+              <a id="playAgainLink" href="../game_interface_scoreboard/code.html?mode=friend&amp;new=1" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center px-gutter-lg py-3 rounded bg-primary text-on-primary hover:bg-charcoal active:scale-[0.98] transition-colors duration-state-change">
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">Play Again</span>
+              </a>
+
+              <!-- COMPONENT: button-secondary -->
+              <a href="../main_dashboard/code.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center px-gutter-lg py-3 rounded bg-surface text-on-surface border border-outline-variant hover:bg-surface-container hover:border-outline active:scale-[0.98] transition-colors duration-state-change">
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">New Game</span>
+              </a>
+            </footer>
+          </article>
+
+          <!-- Updated Game History -->
+          <article data-component-id="card-history" data-component-type="card" data-component-variant="outlined" class="p-gutter-lg rounded-lg bg-surface border border-outline-variant flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-outline-variant">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-title-lg text-on-surface" aria-hidden="true">history</span>
+                <h2 class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Game History</h2>
+              </div>
+              <div class="flex items-center gap-gutter-sm">
+                <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface border border-outline-variant font-mono tabular-nums">
+                  <span id="historyCountText" class="font-mono text-label-md" data-design-text-token="label-md">0</span>
+                </span>
+                <!-- COMPONENT: button-icon -->
+                <button id="clearHistoryBtn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Clear game history" title="Clear game history" class="inline-flex items-center justify-center w-8 h-8 rounded bg-surface text-on-surface-variant border border-outline-variant hover:bg-surface-container hover:border-outline hover:text-on-surface active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change cursor-pointer">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span>
+                </button>
+              </div>
+            </header>
+
+            <!-- Rendered from localStorage by ../js/ui-common.js; latest game shown dark -->
+            <ul id="historyList" class="flex flex-col gap-gutter-sm max-h-[480px] overflow-y-auto" aria-live="polite"></ul>
+          </article>
+
+        </aside>
+
+      </div>
+    </main>
+
+    <!-- Minimal Footer -->
+    <footer class="border-t border-outline-variant bg-surface">
+      <div class="max-w-5xl mx-auto px-gutter-md sm:px-gutter-lg py-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-sm">
+        <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+          Select Play Again for an instant rematch
+        </span>
+        <span class="font-mono text-mono-md text-on-surface-variant" data-design-text-token="mono-md">
+          Monochrome Tic Tac Toe
+        </span>
+      </div>
+    </footer>
+
+  </div>
+
+
+  <script src="../js/game-engine.js"></script>
+  <script src="../js/storage.js"></script>
+  <script src="../js/ui-common.js"></script>
+  <script src="../js/results-page.js"></script>
+</body></html>

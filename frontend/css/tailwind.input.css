@@ -1,0 +1,4 @@
+/* Entry point for the Tailwind CLI (production build). Dev pages use the Tailwind CDN instead. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

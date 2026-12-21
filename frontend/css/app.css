@@ -1,0 +1,58 @@
+/*
+ * Shared styles for the Stitch pages (moved out of the pages' inline <style> blocks).
+ * Colours, type and spacing come from the Tailwind theme in js/tailwind.config.js.
+ */
+
+/* ---------- Icons (from the Stitch export) ---------- */
+.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+  display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+  box-sizing: content-box; overflow: hidden; white-space: nowrap;
+  direction: ltr; vertical-align: middle;
+}
+[hidden] { display: none !important; }
+
+/* ---------- Board symbols ---------- */
+@keyframes symbolPop {
+  0% { transform: scale(0.75); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.symbol-enter { animation: symbolPop 180ms cubic-bezier(0.2, 0, 0, 1) forwards; }
+[data-index] svg { transition: opacity 120ms cubic-bezier(0.2, 0, 0, 1); }
+/* Non-winning marks fade so the winning combination stands out
+   (the pop-in animation's fill would otherwise pin opacity at 1). */
+[data-index] svg.opacity-40 { animation: none; opacity: 0.4; }
+
+/* ---------- Winning line ---------- */
+@keyframes drawWinLine {
+  from { stroke-dashoffset: 340; }
+  to { stroke-dashoffset: 0; }
+}
+.animate-win-line {
+  stroke-dasharray: 340;
+  stroke-dashoffset: 0;
+  animation: drawWinLine 450ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+#winLineFg.win-line-path { transition: stroke-dashoffset 350ms cubic-bezier(0.22, 1, 0.36, 1); }
+#resWinLineFg.win-line-path { transition: stroke-dashoffset 450ms cubic-bezier(0.22, 1, 0.36, 1) 60ms; }
+
+/* ---------- Game board cells ---------- */
+/* Occupied / locked cells keep their resting colour instead of the hover tint */
+.cell-btn:disabled { cursor: default; }
+.cell-btn.bg-primary:disabled:hover { background-color: #111111; }
+.cell-btn.bg-surface:disabled:hover { background-color: #FFFFFF; }
+#gameBoard[aria-busy="true"] .cell-btn { cursor: progress; }
+
+/* ---------- Buttons ---------- */
+button:disabled[data-component-type="button"] { opacity: 0.5; cursor: not-allowed; }
+
+/* ---------- Toast (errors / connection status) ---------- */
+@keyframes toastIn {
+  from { transform: translateY(8px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.toast-enter { animation: toastIn 240ms cubic-bezier(0.2, 0, 0, 1) forwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  .symbol-enter, .animate-win-line, .toast-enter { animation: none; }
+  .win-line-path { transition: none !important; }
+}
